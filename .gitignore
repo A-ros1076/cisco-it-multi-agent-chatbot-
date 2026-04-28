@@ -1,0 +1,66 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# API keys and secrets
+.env
+.env.local
+*.key
+secrets.json
+config.json
+
+# ChromaDB local persistence
+chroma_db/
+chroma.sqlite3
+*.parquet
+
+# MCP Toolbox binaries and DBs
+mcp-toolbox
+toolbox
+cisco_employees.db
+*.db-journal
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Node (in case)
+node_modules/
+package-lock.json

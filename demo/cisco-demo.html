@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cisco IT Support Assistant</title>
+<style>
+  :root {
+    --cisco-blue: #049FD9;
+    --cisco-dark: #005073;
+    --cisco-navy: #0D1B2A;
+    --cisco-navy-mid: #1B2838;
+    --cisco-green: #6EBE4A;
+    --cisco-red: #DC2626;
+    --cisco-amber: #F59E0B;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --bg-page: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #0D1B2A;
+    --border: #E2E8F0;
+    --border-dark: #1E293B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", system-ui, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: 100vh;
+  }
+
+  .sidebar {
+    background: var(--bg-sidebar);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-dark);
+  }
+
+  .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    background: var(--cisco-blue);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: white;
+  }
+
+  .brand-name {
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-tagline {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding-left: 40px;
+  }
+
+  .profile-card {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cisco-blue) 0%, var(--cisco-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .profile-info { min-width: 0; flex: 1; }
+
+  .profile-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  .profile-role {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .sidebar-section {
+    padding: 18px 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 10px;
+  }
+
+  .section-label + .section-label { margin-top: 24px; }
+
+  .scenario-btn {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: white;
+    padding: 12px 14px;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-bottom: 8px;
+    font-family: inherit;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .scenario-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.16);
+    transform: translateX(2px);
+  }
+
+  .scenario-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .scenario-btn-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(4, 159, 217, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--cisco-blue);
+  }
+
+  .scenario-btn-body { min-width: 0; flex: 1; }
+
+  .scenario-btn-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .scenario-btn-desc {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.4;
+  }
+
+  .quick-action {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.85);
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quick-action:hover:not(:disabled) {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .quick-action:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .quick-action-icon {
+    color: var(--cisco-blue);
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+  }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    margin-bottom: 10px;
+  }
+
+  .reset-btn:hover {
+    background: rgba(255,255,255,0.05);
+    color: white;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+  }
+
+  .chat-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .assistant-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cisco-blue) 0%, var(--cisco-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .assistant-info h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .assistant-info .status {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cisco-green);
+    box-shadow: 0 0 0 3px rgba(110, 190, 74, 0.2);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-messages::-webkit-scrollbar { width: 6px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .message {
+    display: flex;
+    gap: 14px;
+    max-width: 780px;
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    flex-direction: row-reverse;
+    margin-left: auto;
+  }
+
+  .msg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .msg-avatar.user {
+    background: var(--cisco-navy);
+    color: white;
+  }
+
+  .msg-avatar.assistant {
+    background: linear-gradient(135deg, var(--cisco-blue) 0%, var(--cisco-dark) 100%);
+    color: white;
+  }
+
+  .msg-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .message.user .msg-meta { justify-content: flex-end; }
+
+  .msg-author {
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .msg-bubble {
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-wrap: break-word;
+  }
+
+  .message.user .msg-bubble {
+    background: var(--cisco-navy);
+    color: white;
+    border-top-right-radius: 4px;
+  }
+
+  .message.assistant .msg-bubble {
+    background: #F1F5F9;
+    color: var(--text-primary);
+    border-top-left-radius: 4px;
+  }
+
+  /* Thinking indicator — clean matching bubble */
+  .thinking {
+    display: flex;
+    gap: 14px;
+    max-width: 780px;
+    animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .thinking-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cisco-blue) 0%, var(--cisco-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .thinking-bubble {
+    background: #F1F5F9;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .thinking-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .thinking-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cisco-blue);
+    animation: pulse 1.4s infinite ease-in-out;
+  }
+
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+    30% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Password card */
+  .password-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cisco-green);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 10px 0;
+  }
+
+  .password-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cisco-green);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .check-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--cisco-green);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .password-display {
+    background: #F8FAFC;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .copy-btn {
+    background: var(--cisco-blue);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .copy-btn:hover { background: var(--cisco-dark); }
+
+  .password-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Ticket card */
+  .ticket-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cisco-amber);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 10px 0;
+  }
+
+  .ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ticket-id {
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .severity-badge {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .severity-p1 { background: rgba(220, 38, 38, 0.1); color: var(--cisco-red); }
+  .severity-p2 { background: rgba(245, 158, 11, 0.1); color: var(--cisco-amber); }
+  .severity-p3 { background: rgba(4, 159, 217, 0.1); color: var(--cisco-blue); }
+  .severity-p4 { background: rgba(100, 116, 139, 0.1); color: var(--text-secondary); }
+
+  .ticket-field {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .ticket-label {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding-top: 1px;
+  }
+
+  .ticket-value {
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  /* KB steps */
+  .kb-steps {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+
+  .kb-step {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+
+  .kb-step:last-child { border-bottom: none; }
+
+  .kb-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--cisco-blue);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .kb-step-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding-top: 1px;
+  }
+
+  .kb-step-text strong {
+    font-weight: 600;
+    color: var(--cisco-dark);
+  }
+
+  /* Sources */
+  .sources {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .sources-label {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .source-pill {
+    display: inline-block;
+    background: rgba(4, 159, 217, 0.08);
+    color: var(--cisco-blue);
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+    margin-top: 3px;
+    font-size: 10px;
+  }
+
+  /* Quick replies */
+  .quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .quick-reply {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .quick-reply:hover:not(:disabled) {
+    background: var(--cisco-blue);
+    color: white;
+    border-color: var(--cisco-blue);
+  }
+
+  .quick-reply:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Ticket tracker */
+  .ticket-tracker {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 10px 0;
+  }
+
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .tracker-id {
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tracker-status {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    background: rgba(4, 159, 217, 0.1);
+    color: var(--cisco-blue);
+    white-space: nowrap;
+  }
+
+  .tracker-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .tracker-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+
+  .tracker-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .tracker-dot.done {
+    background: var(--cisco-blue);
+    border-color: var(--cisco-blue);
+    color: white;
+  }
+
+  .tracker-dot.active {
+    background: white;
+    border-color: var(--cisco-blue);
+    color: var(--cisco-blue);
+    box-shadow: 0 0 0 4px rgba(4, 159, 217, 0.15);
+  }
+
+  .tracker-line {
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .tracker-step:last-child .tracker-line { display: none; }
+
+  .tracker-line.done { background: var(--cisco-blue); }
+
+  .tracker-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Input */
+  .chat-input {
+    padding: 18px 28px 22px;
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+
+  .input-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #F1F5F9;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 4px 4px 4px 18px;
+    transition: all 0.15s ease;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .input-wrapper:focus-within {
+    background: white;
+    border-color: var(--cisco-blue);
+    box-shadow: 0 0 0 3px rgba(4, 159, 217, 0.1);
+  }
+
+  .chat-input input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 12px 0;
+    color: var(--text-primary);
+  }
+
+  .chat-input input::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    background: var(--cisco-blue);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .send-btn:hover:not(:disabled) { background: var(--cisco-dark); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .input-hint {
+    max-width: 780px;
+    margin: 8px auto 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .empty-state-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cisco-blue) 0%, var(--cisco-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 26px;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  .empty-state-greeting {
+    font-size: 16px;
+    color: var(--cisco-blue);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .empty-state-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .empty-state-text {
+    font-size: 14px;
+    max-width: 420px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .empty-state-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 520px;
+  }
+
+  .empty-suggestion {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .empty-suggestion:hover {
+    border-color: var(--cisco-blue);
+    color: var(--cisco-blue);
+    transform: translateY(-1px);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div class="brand-name">Cisco IT Support</div>
+      </div>
+      <div class="brand-tagline">Self-service portal</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-avatar">AC</div>
+      <div class="profile-info">
+        <div class="profile-name">Alice Chen</div>
+        <div class="profile-role">Engineering &middot; EMP001</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Try a scenario</div>
+
+      <button class="scenario-btn" data-scenario="1">
+        <div class="scenario-btn-icon">?</div>
+        <div class="scenario-btn-body">
+          <div class="scenario-btn-title">VPN Setup Help</div>
+          <div class="scenario-btn-desc">Connect from home</div>
+        </div>
+      </button>
+
+      <button class="scenario-btn" data-scenario="2">
+        <div class="scenario-btn-icon">&#x1F511;</div>
+        <div class="scenario-btn-body">
+          <div class="scenario-btn-title">Reset My Password</div>
+          <div class="scenario-btn-desc">Self-service reset</div>
+        </div>
+      </button>
+
+      <button class="scenario-btn" data-scenario="3">
+        <div class="scenario-btn-icon">!</div>
+        <div class="scenario-btn-body">
+          <div class="scenario-btn-title">Report Hardware Issue</div>
+          <div class="scenario-btn-desc">Laptop problem</div>
+        </div>
+      </button>
+
+      <div class="section-label">Account tools</div>
+
+      <button class="quick-action" data-action="ticket-status">
+        <span class="quick-action-icon">&#x2261;</span>
+        Check My Open Tickets
+      </button>
+
+      <button class="quick-action" data-action="software-request">
+        <span class="quick-action-icon">&#x2193;</span>
+        Request Software
+      </button>
+
+      <button class="quick-action" data-action="mfa-setup">
+        <span class="quick-action-icon">&#x1F512;</span>
+        Manage MFA Devices
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="reset-btn" data-action="reset">New Conversation</button>
+      <div>Cisco Internal &middot; v2.4.1</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="chat-header">
+      <div class="chat-title">
+        <div class="assistant-avatar">CI</div>
+        <div class="assistant-info">
+          <h1>IT Support Assistant</h1>
+          <div class="status">
+            <span class="status-dot"></span>
+            Online &middot; Typical response under 3 seconds
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">CI</div>
+        <div class="empty-state-greeting">Hi Alice &#x1F44B;</div>
+        <div class="empty-state-title">How can I help you today?</div>
+        <div class="empty-state-text">
+          Ask me anything about Cisco IT, or pick a scenario from the sidebar to get started.
+        </div>
+        <div class="empty-state-suggestions">
+          <button class="empty-suggestion" data-text="How do I connect to the corporate VPN?">How do I connect to VPN?</button>
+          <button class="empty-suggestion" data-text="I need to reset my password">Reset my password</button>
+          <button class="empty-suggestion" data-text="What is the Wi-Fi policy?">Wi-Fi policy</button>
+          <button class="empty-suggestion" data-text="My laptop is broken">Report a hardware issue</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input">
+      <div class="input-wrapper">
+        <input type="text" id="userInput" placeholder="Ask IT Support anything..." autocomplete="off" />
+        <button class="send-btn" id="sendBtn">Send</button>
+      </div>
+      <div class="input-hint">Responses grounded in Cisco IT documentation</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const SCENARIOS = {
+  1: {
+    userMessage: "How do I connect to the corporate VPN from home?",
+    thinkingStep: "Searching Cisco IT documentation...",
+    thinkingDuration: 2200,
+    response: {
+      type: "knowledge",
+      intro: "To connect to the Cisco corporate VPN from home, follow these steps:",
+      steps: [
+        "Install <strong>Cisco Secure Client</strong> on your device (already installed on Cisco-issued laptops)",
+        "Launch the client and enter <strong>vpn.cisco.com</strong> as the server address",
+        "Sign in with your Cisco credentials",
+        "Complete <strong>Duo MFA verification</strong> on your enrolled device",
+        "Once connected, you'll have access to internal resources and applications"
+      ],
+      footnote: "If you see a device trust error, your laptop may need to be re-enrolled. Let me know if you need help with that.",
+      sources: ["VPN & Network Access Guide", "Password & Account Management"],
+      quickReplies: ["I see a trust error", "What if Duo isn't working?", "Thanks, that helped"]
+    },
+    totalTime: 2.4
+  },
+  2: {
+    userMessage: "I need to reset my password",
+    thinkingStep: "Verifying your account...",
+    thinkingDuration: 1800,
+    response: {
+      type: "password",
+      greeting: "All set, Alice. Your password has been reset.",
+      tempPassword: "Cisco7F2A9B!",
+      info: "Use this temporary password the next time you sign in. You'll be asked to create a new password right after. For security, this temporary password expires in 24 hours.",
+      footnote: "Make sure you have your Duo app ready. You'll need it to complete the first sign-in.",
+      quickReplies: ["Copy password", "I didn't request this", "How do I change it?"]
+    },
+    totalTime: 1.9
+  },
+  3: {
+    userMessage: "My laptop screen is flickering and making a buzzing noise.",
+    thinkingStep: "Connecting you with the hardware team...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "I've opened a ticket with the hardware team. Here are the details:",
+      ticket: {
+        id: "INC-2026-0847",
+        severity: "P2",
+        summary: "Laptop display flickering with audible buzzing",
+        category: "Hardware, Display",
+        sla: "4 hour response",
+        nextAction: "A hardware specialist will reach out to you at alice.chen@cisco.com to schedule diagnostics. If needed, they can arrange a replacement device."
+      },
+      footnote: "Save your work frequently. If the screen becomes unusable, power down and note the time in the ticket.",
+      quickReplies: ["Track this ticket", "I need a loaner laptop", "When will they call?"]
+    },
+    totalTime: 1.6
+  }
+};
+
+const QUICK_ACTIONS = {
+  "ticket-status": {
+    userMessage: "Show me my open tickets",
+    thinkingStep: "Looking up your tickets...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket-list",
+      intro: "You have 2 active tickets:",
+      tickets: [
+        {
+          id: "INC-2026-0847",
+          severity: "P2",
+          summary: "Laptop display flickering",
+          status: "In Progress",
+          step: 2,
+          opened: "2 hours ago"
+        },
+        {
+          id: "REQ-2026-1932",
+          severity: "P4",
+          summary: "Request: Adobe Creative Cloud license",
+          status: "Pending Approval",
+          step: 1,
+          opened: "Yesterday"
+        }
+      ],
+      quickReplies: ["Open a new ticket", "Cancel a ticket", "Thanks"]
+    },
+    totalTime: 1.3
+  },
+  "software-request": {
+    userMessage: "I need to request software",
+    thinkingStep: "Checking the Cisco eStore catalog...",
+    thinkingDuration: 1500,
+    response: {
+      type: "knowledge",
+      intro: "You can request software through the Cisco eStore. Popular options:",
+      steps: [
+        "<strong>Adobe Creative Cloud</strong>, auto-approved for Design and Marketing roles",
+        "<strong>JetBrains Suite</strong>, auto-approved for Engineering",
+        "<strong>Microsoft Visio</strong>, requires manager approval",
+        "<strong>Tableau Desktop</strong>, requires manager approval and license review"
+      ],
+      footnote: "Most requests are provisioned within 24 hours. What software are you looking for?",
+      sources: ["Software & Tools Catalog"],
+      quickReplies: ["Adobe Creative Cloud", "JetBrains Suite", "Something else"]
+    },
+    totalTime: 1.6
+  },
+  "mfa-setup": {
+    userMessage: "How do I manage my MFA devices?",
+    thinkingStep: "Pulling up MFA management info...",
+    thinkingDuration: 1600,
+    response: {
+      type: "knowledge",
+      intro: "To manage your Duo MFA devices:",
+      steps: [
+        "Go to <strong>duo.cisco.com</strong> and sign in with your Cisco credentials",
+        "Click <strong>Add a new device</strong> to enroll a phone, tablet, or hardware token",
+        "To remove a lost device, click <strong>Manage devices</strong> and select Remove",
+        "Always keep at least <strong>two enrolled devices</strong> as a backup"
+      ],
+      footnote: "If you've lost all your devices, contact IT Support directly so we can verify your identity and re-enroll you safely.",
+      sources: ["Password & Account Management"],
+      quickReplies: ["My phone is lost", "Add a backup device", "Thanks"]
+    },
+    totalTime: 1.7
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// FOLLOW-UP RESPONSES — every quick reply has a real response
+// ═══════════════════════════════════════════════════════════
+const FOLLOWUPS = {
+  // VPN follow-ups
+  "I see a trust error": {
+    thinkingStep: "Looking up device trust troubleshooting...",
+    thinkingDuration: 1700,
+    response: {
+      type: "knowledge",
+      intro: "Device trust errors usually mean your laptop's certificate needs to be renewed. Try these steps:",
+      steps: [
+        "Disconnect from VPN and make sure you're on an open network",
+        "Open <strong>Cisco AnyConnect</strong> and click the gear icon to refresh the certificate",
+        "If that fails, restart your laptop and try again",
+        "Still stuck? Your device may need MDM re-enrollment, which requires IT Support"
+      ],
+      footnote: "Want me to open a ticket with the identity team for you?",
+      sources: ["VPN & Network Access Guide", "Device Management & BYOD"],
+      quickReplies: ["Yes, open a ticket", "I'll try again first", "Thanks"]
+    },
+    totalTime: 1.9
+  },
+  "What if Duo isn't working?": {
+    thinkingStep: "Checking Duo MFA troubleshooting...",
+    thinkingDuration: 1600,
+    response: {
+      type: "knowledge",
+      intro: "If Duo isn't working, try these quick fixes:",
+      steps: [
+        "Make sure your phone has cell service or Wi-Fi, the push notification needs a connection",
+        "Open the Duo Mobile app and generate a <strong>passcode manually</strong> instead of waiting for the push",
+        "Sync your device time in Duo settings, expired codes are usually a clock drift issue",
+        "If the app is totally broken, use a <strong>backup code</strong> from duo.cisco.com/settings"
+      ],
+      footnote: "If you've lost access to Duo entirely, I can route you to the identity team for re-enrollment.",
+      sources: ["Password & Account Management"],
+      quickReplies: ["Lost my phone", "Thanks, that worked", "Re-enroll me"]
+    },
+    totalTime: 1.8
+  },
+  "Lost my phone": {
+    thinkingStep: "Opening a priority re-enrollment request...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "I've flagged this for the identity team. Here are the details:",
+      ticket: {
+        id: "SEC-2026-0412",
+        severity: "P2",
+        summary: "MFA device lost, needs re-enrollment",
+        category: "Security, Identity",
+        sla: "2 hour response",
+        nextAction: "The identity team will call you at your registered phone number to verify your identity, then guide you through enrolling a new device. Keep your manager's number handy as a backup verifier."
+      },
+      footnote: "Until this is resolved, you can still access non-MFA resources from trusted Cisco office networks.",
+      quickReplies: ["What if they can't reach me?", "Track this ticket", "Thanks"]
+    },
+    totalTime: 1.7
+  },
+
+  // Password follow-ups
+  "I didn't request this": {
+    thinkingStep: "Flagging as a security concern...",
+    thinkingDuration: 1500,
+    response: {
+      type: "ticket",
+      intro: "I've escalated this as a potential security incident. Here's what happens next:",
+      ticket: {
+        id: "SEC-2026-0518",
+        severity: "P1",
+        summary: "Unauthorized password reset reported by account holder",
+        category: "Security, Account Compromise",
+        sla: "Immediate, under 30 min",
+        nextAction: "The security team has been paged. Your account has been temporarily locked as a precaution. An analyst will contact you within 30 minutes to investigate and restore access."
+      },
+      footnote: "Do not use the temporary password I just issued. It has been invalidated.",
+      quickReplies: ["What should I check?", "Track this ticket", "OK"]
+    },
+    totalTime: 1.7
+  },
+  "How do I change it?": {
+    thinkingStep: "Finding password change instructions...",
+    thinkingDuration: 1400,
+    response: {
+      type: "knowledge",
+      intro: "To change your password after signing in with the temporary one:",
+      steps: [
+        "Sign in at <strong>signin.cisco.com</strong> with the temporary password",
+        "You'll be prompted to create a new password immediately",
+        "Your new password must be at least <strong>14 characters</strong> with a mix of letters, numbers, and symbols",
+        "You can't reuse your last 10 passwords"
+      ],
+      footnote: "Consider using a password manager like 1Password or Bitwarden, both are licensed for Cisco employees.",
+      sources: ["Password & Account Management"],
+      quickReplies: ["Get a password manager", "Thanks"]
+    },
+    totalTime: 1.6
+  },
+
+  // Hardware follow-ups
+  "Track this ticket": {
+    thinkingStep: "Looking up ticket status...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket-list",
+      intro: "Here's the latest status:",
+      tickets: [
+        {
+          id: "INC-2026-0847",
+          severity: "P2",
+          summary: "Laptop display flickering with audible buzzing",
+          status: "Assigned",
+          step: 2,
+          opened: "Just now"
+        }
+      ],
+      footnote: "I'll send you an email when a technician picks this up. You can also ask me 'check my tickets' anytime.",
+      quickReplies: ["Thanks", "I need a loaner laptop"]
+    },
+    totalTime: 1.3
+  },
+  "I need a loaner laptop": {
+    thinkingStep: "Checking loaner inventory at your office...",
+    thinkingDuration: 1600,
+    response: {
+      type: "knowledge",
+      intro: "Loaner laptops are available at your office. To request one:",
+      steps: [
+        "Visit the IT Help Zone on the 3rd floor of your office building",
+        "Bring your badge and existing laptop (if operational) for data transfer",
+        "Loaners are provisioned in about 30 minutes with your standard software stack",
+        "Your current hardware ticket (INC-2026-0847) will be updated automatically"
+      ],
+      footnote: "If you're remote, let me know and I can arrange overnight shipping from the nearest hub.",
+      sources: ["IT Support & Escalation Guide"],
+      quickReplies: ["I'm remote", "Thanks"]
+    },
+    totalTime: 1.7
+  },
+  "When will they call?": {
+    thinkingStep: "Checking response estimates...",
+    thinkingDuration: 1100,
+    response: {
+      type: "knowledge",
+      intro: "Based on current queue volume:",
+      steps: [
+        "P2 tickets are typically picked up within <strong>30-60 minutes</strong> during business hours",
+        "Your ticket is currently at position <strong>3</strong> in the hardware queue",
+        "Estimated first contact: within the next hour"
+      ],
+      footnote: "You'll get an email the moment a technician picks up your ticket.",
+      quickReplies: ["Thanks", "Track this ticket"]
+    },
+    totalTime: 1.2
+  },
+
+  // Ticket status follow-ups
+  "Open a new ticket": {
+    thinkingStep: "Opening the ticket form...",
+    thinkingDuration: 1200,
+    response: {
+      type: "knowledge",
+      intro: "I can help you open a ticket directly. What's the issue?",
+      steps: [
+        "Hardware problem (laptop, monitor, keyboard)",
+        "Software request or bug",
+        "Network or VPN issue",
+        "Account or access problem"
+      ],
+      footnote: "Or just describe it in your own words and I'll figure out where it should go.",
+      quickReplies: ["Hardware problem", "Software request", "Network issue"]
+    },
+    totalTime: 1.3
+  },
+  "Cancel a ticket": {
+    thinkingStep: "Loading your cancellation options...",
+    thinkingDuration: 1100,
+    response: {
+      type: "knowledge",
+      intro: "You can cancel either of your active tickets:",
+      steps: [
+        "<strong>INC-2026-0847</strong> (Laptop flickering, P2)",
+        "<strong>REQ-2026-1932</strong> (Adobe Creative Cloud request, P4)"
+      ],
+      footnote: "Which one would you like to cancel?",
+      quickReplies: ["Cancel INC-2026-0847", "Cancel REQ-2026-1932", "Never mind"]
+    },
+    totalTime: 1.2
+  },
+  "Cancel INC-2026-0847": {
+    thinkingStep: "Canceling ticket...",
+    thinkingDuration: 900,
+    response: {
+      type: "knowledge",
+      intro: "INC-2026-0847 has been canceled. No further action will be taken on this ticket.",
+      steps: [
+        "If the issue comes back, you can always open a new ticket",
+        "Your hardware warranty and support eligibility are unchanged"
+      ],
+      footnote: "Is there anything else I can help with?",
+      quickReplies: ["Check my tickets", "Nothing, thanks"]
+    },
+    totalTime: 1.0
+  },
+  "Cancel REQ-2026-1932": {
+    thinkingStep: "Canceling request...",
+    thinkingDuration: 900,
+    response: {
+      type: "knowledge",
+      intro: "REQ-2026-1932 has been canceled. Your Adobe Creative Cloud request will not be processed.",
+      steps: [
+        "No license will be assigned to your account",
+        "You can submit a new request anytime through the Cisco eStore"
+      ],
+      footnote: "Anything else?",
+      quickReplies: ["Check my tickets", "Nothing, thanks"]
+    },
+    totalTime: 1.0
+  },
+
+  // Software request follow-ups
+  "Adobe Creative Cloud": {
+    thinkingStep: "Submitting your Adobe Creative Cloud request...",
+    thinkingDuration: 1500,
+    response: {
+      type: "ticket",
+      intro: "Your Adobe Creative Cloud request has been submitted:",
+      ticket: {
+        id: "REQ-2026-2048",
+        severity: "P4",
+        summary: "Adobe Creative Cloud license request",
+        category: "Software Provisioning",
+        sla: "24 hour provisioning",
+        nextAction: "This role auto-approves for Engineering. You'll receive an install link at alice.chen@cisco.com within 24 hours. No further action needed."
+      },
+      footnote: "You can track this request in Check My Open Tickets.",
+      quickReplies: ["Check my tickets", "Request another app", "Thanks"]
+    },
+    totalTime: 1.6
+  },
+  "JetBrains Suite": {
+    thinkingStep: "Submitting your JetBrains Suite request...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "Your JetBrains Suite request has been submitted:",
+      ticket: {
+        id: "REQ-2026-2049",
+        severity: "P4",
+        summary: "JetBrains Suite license request",
+        category: "Software Provisioning",
+        sla: "24 hour provisioning",
+        nextAction: "Auto-approved for Engineering. Your license key will arrive at alice.chen@cisco.com within 24 hours along with installation instructions."
+      },
+      footnote: "This covers IntelliJ IDEA, PyCharm, WebStorm, and the full suite.",
+      quickReplies: ["Check my tickets", "Request another app", "Thanks"]
+    },
+    totalTime: 1.5
+  },
+  "Something else": {
+    thinkingStep: "Searching the full catalog...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "The Cisco eStore has over 400 applications. A few popular options:",
+      steps: [
+        "<strong>Slack</strong>, Zoom, Miro, Figma (collaboration)",
+        "<strong>AWS CLI</strong>, Docker Desktop, Postman (developer tools)",
+        "<strong>Salesforce</strong>, HubSpot (sales and marketing)",
+        "For anything not listed, submit a custom request and it'll be reviewed within 48 hours"
+      ],
+      footnote: "What app are you looking for?",
+      quickReplies: ["Docker Desktop", "Slack", "Custom request"]
+    },
+    totalTime: 1.4
+  },
+
+  // MFA follow-ups
+  "My phone is lost": {
+    thinkingStep: "Opening a priority re-enrollment request...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "I've opened a priority re-enrollment request:",
+      ticket: {
+        id: "SEC-2026-0413",
+        severity: "P2",
+        summary: "Lost MFA device, needs re-enrollment",
+        category: "Security, Identity",
+        sla: "2 hour response",
+        nextAction: "The identity team will call your backup number (ending in 4821) within 2 hours to verify your identity and guide you through enrolling a new device."
+      },
+      footnote: "Your current devices have been temporarily suspended as a precaution.",
+      quickReplies: ["Track this ticket", "Thanks"]
+    },
+    totalTime: 1.5
+  },
+  "Add a backup device": {
+    thinkingStep: "Finding backup device instructions...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "Adding a backup MFA device is a good idea. Here's how:",
+      steps: [
+        "Sign in to <strong>duo.cisco.com</strong> with your current device",
+        "Click <strong>Add a new device</strong> in settings",
+        "Choose the device type (phone, tablet, hardware token like YubiKey)",
+        "Follow the prompts to enroll, this takes about 2 minutes"
+      ],
+      footnote: "Hardware tokens are available free from the IT Help Zone. Ask if you'd like me to reserve one.",
+      sources: ["Password & Account Management"],
+      quickReplies: ["Reserve a hardware token", "Thanks"]
+    },
+    totalTime: 1.4
+  },
+  "Reserve a hardware token": {
+    thinkingStep: "Reserving a YubiKey for you...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "A YubiKey has been reserved in your name:",
+      ticket: {
+        id: "REQ-2026-2050",
+        severity: "P4",
+        summary: "YubiKey hardware token request",
+        category: "Hardware, Security",
+        sla: "Available for pickup within 4 hours",
+        nextAction: "Pick it up at the IT Help Zone (3rd floor, east wing). Bring your badge. A technician will help you enroll it with Duo on the spot."
+      },
+      footnote: "Once enrolled, the YubiKey works as your secondary MFA device alongside your phone.",
+      quickReplies: ["Check my tickets", "Thanks"]
+    },
+    totalTime: 1.3
+  },
+
+  // Wi-Fi follow-ups
+  "How do I sponsor a guest?": {
+    thinkingStep: "Looking up guest sponsorship...",
+    thinkingDuration: 1400,
+    response: {
+      type: "knowledge",
+      intro: "To sponsor a guest on the CiscoGuest network:",
+      steps: [
+        "Go to the <strong>Guest Portal</strong> on your intranet",
+        "Enter the guest's name, email, and visit dates",
+        "Choose an access duration (1 day, 1 week, or 1 month)",
+        "The guest receives login credentials at their email, valid during your sponsored window"
+      ],
+      footnote: "You're accountable for your guest's network activity, so only sponsor people you trust.",
+      sources: ["VPN & Network Access Guide", "Security Policies"],
+      quickReplies: ["What can guests access?", "Thanks"]
+    },
+    totalTime: 1.5
+  },
+  "What is BYOD?": {
+    thinkingStep: "Finding BYOD program details...",
+    thinkingDuration: 1400,
+    response: {
+      type: "knowledge",
+      intro: "AnyDevice BYOD lets you use a personal device for work. Here's how it works:",
+      steps: [
+        "Enroll your device in <strong>Cisco Meraki MDM</strong> for security policies",
+        "Install the required security tools (endpoint protection, VPN client)",
+        "Your personal data stays private, Cisco only manages the work profile",
+        "If you leave Cisco, the work profile is wiped automatically, personal data untouched"
+      ],
+      footnote: "BYOD is optional, you can always use Cisco-issued hardware instead.",
+      sources: ["Device Management & BYOD"],
+      quickReplies: ["How do I enroll?", "Thanks"]
+    },
+    totalTime: 1.5
+  },
+  "How do I enroll?": {
+    thinkingStep: "Finding BYOD enrollment instructions...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "To enroll a personal device in AnyDevice BYOD:",
+      steps: [
+        "Download the <strong>Cisco Meraki Systems Manager</strong> app from your app store",
+        "Scan the QR code at <strong>byod.cisco.com</strong> while signed in",
+        "Accept the security profile, this takes about 3 minutes",
+        "Your device is now enrolled and can access Cisco resources over VPN"
+      ],
+      footnote: "The enrollment does NOT give Cisco access to your photos, messages, or personal apps.",
+      sources: ["Device Management & BYOD"],
+      quickReplies: ["What data is collected?", "Thanks"]
+    },
+    totalTime: 1.4
+  },
+
+  // Generic / thanks catchalls
+  "Thanks": null,
+  "Thanks, that helped": null,
+  "Thanks, that worked": null,
+  "Nothing, thanks": null,
+  "OK": null,
+
+  // Remaining chip-reached responses (short acknowledgments)
+  "I'll try again first": {
+    thinkingStep: "",
+    thinkingDuration: 600,
+    response: {
+      type: "knowledge",
+      intro: "Sounds good. I'll stay here if you need me.",
+      footnote: "If the trust error comes back, just say \"trust error\" and I'll re-open the guide.",
+      quickReplies: ["New conversation"]
+    },
+    totalTime: 0.7
+  },
+  "Re-enroll me": {
+    thinkingStep: "Starting MFA re-enrollment...",
+    thinkingDuration: 1300,
+    response: {
+      type: "ticket",
+      intro: "I've opened a re-enrollment request:",
+      ticket: {
+        id: "SEC-2026-0414",
+        severity: "P2",
+        summary: "Duo MFA re-enrollment requested",
+        category: "Security, Identity",
+        sla: "2 hour response",
+        nextAction: "The identity team will verify your identity via a secondary channel (email or backup phone), then walk you through enrolling a fresh device."
+      },
+      footnote: "Your existing Duo device will stay active until the new one is set up.",
+      quickReplies: ["Track this ticket", "Thanks"]
+    },
+    totalTime: 1.4
+  },
+  "What if they can't reach me?": {
+    thinkingStep: "Looking up alternative verification...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "If the identity team can't reach you on your primary number:",
+      steps: [
+        "They'll try your <strong>backup contact</strong> next (on file: 555-***-4821)",
+        "If both fail, they'll email <strong>alice.chen@cisco.com</strong> with a secure verification link",
+        "As a last resort, you can walk into any Cisco office and verify in person with your badge"
+      ],
+      footnote: "Your ticket stays open for 72 hours before it's escalated to your manager.",
+      quickReplies: ["Thanks", "Update my contact info"]
+    },
+    totalTime: 1.4
+  },
+  "Update my contact info": {
+    thinkingStep: "Opening contact preferences...",
+    thinkingDuration: 1100,
+    response: {
+      type: "knowledge",
+      intro: "To update your emergency contact info:",
+      steps: [
+        "Go to <strong>profile.cisco.com</strong> and sign in",
+        "Click <strong>Emergency Contacts</strong> in the left sidebar",
+        "Add or update your backup phone and personal email",
+        "Changes take effect immediately"
+      ],
+      footnote: "This info is only used for security verification, never for marketing.",
+      quickReplies: ["Thanks"]
+    },
+    totalTime: 1.2
+  },
+  "What should I check?": {
+    thinkingStep: "Pulling up security checklist...",
+    thinkingDuration: 1500,
+    response: {
+      type: "knowledge",
+      intro: "While we wait for the security team, check these things:",
+      steps: [
+        "Review recent sign-ins at <strong>myactivity.cisco.com</strong> for anything unfamiliar",
+        "Check if any devices you don't recognize are enrolled in Duo",
+        "Change passwords for any personal accounts that share your Cisco password",
+        "Don't open suspicious emails claiming to be from IT"
+      ],
+      footnote: "The security analyst will walk you through a full audit when they call.",
+      quickReplies: ["Thanks", "Track this ticket"]
+    },
+    totalTime: 1.6
+  },
+  "Get a password manager": {
+    thinkingStep: "Checking available password managers...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "Cisco offers two password managers, both auto-approved:",
+      steps: [
+        "<strong>1Password Business</strong>, recommended for most employees",
+        "<strong>Bitwarden Enterprise</strong>, open-source alternative",
+        "Both sync across devices and integrate with SSO",
+        "Request either through the eStore, provisioned within an hour"
+      ],
+      footnote: "Which one would you like me to request for you?",
+      sources: ["Software & Tools Catalog"],
+      quickReplies: ["1Password", "Bitwarden", "Something else"]
+    },
+    totalTime: 1.4
+  },
+  "1Password": {
+    thinkingStep: "Submitting 1Password request...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "Your 1Password Business license has been requested:",
+      ticket: {
+        id: "REQ-2026-2051",
+        severity: "P4",
+        summary: "1Password Business license",
+        category: "Software Provisioning",
+        sla: "1 hour provisioning",
+        nextAction: "You'll receive an invitation at alice.chen@cisco.com to join the Cisco 1Password team. Sign in with your Cisco SSO credentials, no separate account needed."
+      },
+      footnote: "Set up the browser extension and mobile app once you receive the invite.",
+      quickReplies: ["Thanks", "Check my tickets"]
+    },
+    totalTime: 1.3
+  },
+  "Bitwarden": {
+    thinkingStep: "Submitting Bitwarden request...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "Your Bitwarden Enterprise access has been requested:",
+      ticket: {
+        id: "REQ-2026-2052",
+        severity: "P4",
+        summary: "Bitwarden Enterprise access",
+        category: "Software Provisioning",
+        sla: "1 hour provisioning",
+        nextAction: "You'll be added to the Cisco Bitwarden organization. Sign in at vault.bitwarden.com with your Cisco SSO credentials."
+      },
+      footnote: "The browser extension and mobile app work immediately after your first sign-in.",
+      quickReplies: ["Thanks", "Check my tickets"]
+    },
+    totalTime: 1.3
+  },
+  "I'm remote": {
+    thinkingStep: "Arranging remote shipment...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "I'll arrange a loaner laptop to ship to your registered address:",
+      ticket: {
+        id: "REQ-2026-2053",
+        severity: "P3",
+        summary: "Loaner laptop, overnight shipping to remote address",
+        category: "Hardware, Loaner",
+        sla: "Next business day delivery",
+        nextAction: "A pre-configured laptop will ship overnight from the nearest hub. Return shipping labels are included for your current device once yours is repaired or replaced."
+      },
+      footnote: "You'll receive a tracking number by email within 2 hours.",
+      quickReplies: ["Thanks", "Check my tickets"]
+    },
+    totalTime: 1.5
+  },
+  "What can guests access?": {
+    thinkingStep: "Looking up guest network policy...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "CiscoGuest provides internet access only. Guests can:",
+      steps: [
+        "Browse the public internet (web, email, video calls)",
+        "Access public Cisco websites (cisco.com, support portals)",
+        "Use video conferencing apps like Zoom or Teams"
+      ],
+      footnote: "Guests cannot reach internal Cisco systems, file shares, or production networks.",
+      sources: ["VPN & Network Access Guide", "Security Policies"],
+      quickReplies: ["How long does access last?", "Thanks"]
+    },
+    totalTime: 1.4
+  },
+  "How long does access last?": {
+    thinkingStep: "Checking access duration options...",
+    thinkingDuration: 1100,
+    response: {
+      type: "knowledge",
+      intro: "Guest access duration is set by the sponsor:",
+      steps: [
+        "<strong>1 day</strong>, most common for short meetings",
+        "<strong>1 week</strong>, for workshops or extended visits",
+        "<strong>1 month</strong>, max duration, requires manager approval"
+      ],
+      footnote: "Access expires automatically. Guests can't extend it themselves, they'd need a new sponsorship.",
+      quickReplies: ["Thanks"]
+    },
+    totalTime: 1.2
+  },
+  "What data is collected?": {
+    thinkingStep: "Looking up BYOD data policy...",
+    thinkingDuration: 1400,
+    response: {
+      type: "knowledge",
+      intro: "Cisco MDM collects only work-related data:",
+      steps: [
+        "Device model, OS version, and security compliance status",
+        "List of Cisco-managed apps (not your personal apps)",
+        "Network connection type when accessing Cisco resources"
+      ],
+      footnote: "Personal photos, messages, call logs, browsing history, and personal apps are never accessed.",
+      sources: ["Device Management & BYOD", "Security Policies"],
+      quickReplies: ["What if I leave Cisco?", "Thanks"]
+    },
+    totalTime: 1.5
+  },
+  "What if I leave Cisco?": {
+    thinkingStep: "Looking up offboarding policy...",
+    thinkingDuration: 1200,
+    response: {
+      type: "knowledge",
+      intro: "When you leave Cisco, for any reason:",
+      steps: [
+        "The <strong>work profile</strong> on your personal device is wiped automatically",
+        "Your <strong>personal data</strong> (photos, apps, contacts) stays untouched",
+        "You keep full control of your personal device"
+      ],
+      footnote: "Cisco-issued hardware must be returned, but personal BYOD devices are yours to keep as-is.",
+      sources: ["Onboarding & Offboarding Guide"],
+      quickReplies: ["Thanks"]
+    },
+    totalTime: 1.3
+  },
+  "Docker Desktop": {
+    thinkingStep: "Submitting Docker Desktop request...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "Your Docker Desktop license has been requested:",
+      ticket: {
+        id: "REQ-2026-2054",
+        severity: "P4",
+        summary: "Docker Desktop Business license",
+        category: "Software Provisioning",
+        sla: "24 hour provisioning",
+        nextAction: "Auto-approved for Engineering. You'll receive the install link and license key at alice.chen@cisco.com within 24 hours."
+      },
+      footnote: "Docker Desktop includes Kubernetes, BuildKit, and Compose out of the box.",
+      quickReplies: ["Thanks", "Request another app"]
+    },
+    totalTime: 1.3
+  },
+  "Slack": {
+    thinkingStep: "Checking Slack access...",
+    thinkingDuration: 1200,
+    response: {
+      type: "knowledge",
+      intro: "Slack is already available to all Cisco employees. You should have access:",
+      steps: [
+        "Sign in at <strong>cisco-corp.slack.com</strong> with your Cisco SSO",
+        "Download the desktop or mobile app from slack.com/downloads",
+        "You're auto-joined to your team's channels on first sign-in"
+      ],
+      footnote: "If you can't sign in, let me know and I'll open a ticket with the collaboration team.",
+      sources: ["Software & Tools Catalog"],
+      quickReplies: ["I can't sign in", "Thanks"]
+    },
+    totalTime: 1.3
+  },
+  "I can't sign in": {
+    thinkingStep: "Opening a Slack access ticket...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "I've opened a Slack access ticket for you:",
+      ticket: {
+        id: "REQ-2026-2055",
+        severity: "P3",
+        summary: "Slack sign-in issue",
+        category: "Software, Collaboration Tools",
+        sla: "4 hour response",
+        nextAction: "The collaboration team will check your Slack provisioning and reach out with next steps. Usually this is a simple SSO sync issue."
+      },
+      footnote: "In the meantime, you can use Webex for team communication.",
+      quickReplies: ["Thanks", "Check my tickets"]
+    },
+    totalTime: 1.3
+  },
+  "Custom request": {
+    thinkingStep: "Opening custom request form...",
+    thinkingDuration: 1300,
+    response: {
+      type: "knowledge",
+      intro: "To submit a custom software request:",
+      steps: [
+        "Describe the app you need and the business justification",
+        "Include estimated number of users (just you, your team, your org?)",
+        "Note if there's a specific vendor or if alternatives are acceptable",
+        "IT reviews within 48 hours, with licensing and security evaluation"
+      ],
+      footnote: "What app do you need? Tell me a bit about it and I'll open the request.",
+      quickReplies: ["Never mind", "Thanks"]
+    },
+    totalTime: 1.4
+  },
+  "Never mind": {
+    thinkingStep: "",
+    thinkingDuration: 500,
+    response: {
+      type: "knowledge",
+      intro: "No problem. Let me know if you need anything else.",
+      quickReplies: ["Check my tickets", "New conversation"]
+    },
+    totalTime: 0.6
+  },
+  "Request another app": {
+    thinkingStep: "Pulling up the software catalog...",
+    thinkingDuration: 1200,
+    response: {
+      type: "knowledge",
+      intro: "What would you like to request?",
+      steps: [
+        "<strong>Developer tools</strong>: Docker, Postman, JetBrains, AWS CLI",
+        "<strong>Creative</strong>: Adobe Creative Cloud, Figma",
+        "<strong>Productivity</strong>: 1Password, Bitwarden",
+        "<strong>Custom</strong>: Submit a request for something not listed"
+      ],
+      footnote: "Pick one or type a specific app name.",
+      quickReplies: ["Docker Desktop", "Figma", "Custom request"]
+    },
+    totalTime: 1.3
+  },
+  "Figma": {
+    thinkingStep: "Submitting Figma request...",
+    thinkingDuration: 1200,
+    response: {
+      type: "ticket",
+      intro: "Your Figma Organization access has been requested:",
+      ticket: {
+        id: "REQ-2026-2056",
+        severity: "P4",
+        summary: "Figma Organization seat",
+        category: "Software Provisioning",
+        sla: "24 hour provisioning",
+        nextAction: "You'll be invited to the Cisco Figma organization. Sign in with Cisco SSO at figma.com."
+      },
+      footnote: "Seats are auto-approved for Engineering and Design roles.",
+      quickReplies: ["Thanks", "Request another app"]
+    },
+    totalTime: 1.3
+  },
+  "Yes, open a ticket": {
+    thinkingStep: "Opening a device trust ticket...",
+    thinkingDuration: 1400,
+    response: {
+      type: "ticket",
+      intro: "I've opened a device trust ticket for you:",
+      ticket: {
+        id: "INC-2026-0849",
+        severity: "P3",
+        summary: "Device trust certificate needs renewal",
+        category: "Hardware, Security",
+        sla: "4 hour response",
+        nextAction: "The identity team will verify your device and push a new trust certificate remotely. No action needed on your end besides staying connected to a network."
+      },
+      footnote: "In the meantime, you can work locally without VPN access.",
+      quickReplies: ["Thanks", "Check my tickets"]
+    },
+    totalTime: 1.5
+  },
+};
+
+const THANKS_RESPONSE = {
+  thinkingStep: "",
+  thinkingDuration: 600,
+  response: {
+    type: "knowledge",
+    intro: "You're welcome, Alice. Happy to help anytime.",
+    footnote: "Start a new conversation from the sidebar whenever you need IT support.",
+    quickReplies: ["Check my tickets", "New conversation"]
+  },
+  totalTime: 0.8
+};
+
+let state = { isRunning: false };
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function clearEmptyState() {
+  const empty = $("emptyState");
+  if (empty) empty.remove();
+}
+
+function scrollToBottom() {
+  const messages = $("messages");
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function setAllButtonsDisabled(disabled) {
+  document.querySelectorAll(".scenario-btn, .quick-action, .quick-reply, .empty-suggestion, .copy-btn").forEach(b => b.disabled = disabled);
+  $("sendBtn").disabled = disabled;
+}
+
+function addUserMessage(text) {
+  clearEmptyState();
+  const messages = $("messages");
+  const msg = document.createElement("div");
+  msg.className = "message user";
+  msg.innerHTML = `
+    <div class="msg-avatar user">AC</div>
+    <div class="msg-body">
+      <div class="msg-meta"><span>just now</span></div>
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+    </div>
+  `;
+  messages.appendChild(msg);
+  scrollToBottom();
+}
+
+function addThinking(text) {
+  const messages = $("messages");
+  const thinking = document.createElement("div");
+  thinking.className = "thinking";
+  thinking.id = "thinking-indicator";
+  thinking.innerHTML = `
+    <div class="thinking-avatar">CI</div>
+    <div class="thinking-bubble">
+      <div class="thinking-dots"><span></span><span></span><span></span></div>
+      <span>${escapeHtml(text)}</span>
+    </div>
+  `;
+  messages.appendChild(thinking);
+  scrollToBottom();
+}
+
+function removeThinking() {
+  const existing = $("thinking-indicator");
+  if (existing) existing.remove();
+}
+
+function renderResponseBody(response) {
+  let html = "";
+
+  if (response.intro) html += `<div style="margin-bottom:8px;">${response.intro}</div>`;
+  if (response.greeting) html += `<div style="margin-bottom:4px;">${escapeHtml(response.greeting)}</div>`;
+
+  if (response.type === "knowledge" && response.steps) {
+    html += `<div class="kb-steps">`;
+    response.steps.forEach((step, i) => {
+      html += `<div class="kb-step"><div class="kb-step-num">${i+1}</div><div class="kb-step-text">${step}</div></div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (response.type === "password") {
+    html += `
+      <div class="password-card">
+        <div class="password-card-header"><span class="check-icon">&check;</span>Password reset complete</div>
+        <div class="password-display">
+          <span id="tempPwd">${escapeHtml(response.tempPassword)}</span>
+          <button class="copy-btn" data-action="copy-password">Copy</button>
+        </div>
+        <div class="password-info">${escapeHtml(response.info)}</div>
+      </div>
+    `;
+  }
+
+  if (response.type === "ticket") {
+    const t = response.ticket;
+    html += `
+      <div class="ticket-card">
+        <div class="ticket-header">
+          <div class="ticket-id">${t.id}</div>
+          <span class="severity-badge severity-${t.severity.toLowerCase()}">${t.severity} &middot; ${t.sla}</span>
+        </div>
+        <div class="ticket-field"><span class="ticket-label">Issue</span><span class="ticket-value">${escapeHtml(t.summary)}</span></div>
+        <div class="ticket-field"><span class="ticket-label">Category</span><span class="ticket-value">${escapeHtml(t.category)}</span></div>
+        <div class="ticket-field"><span class="ticket-label">Next step</span><span class="ticket-value">${escapeHtml(t.nextAction)}</span></div>
+      </div>
+    `;
+  }
+
+  if (response.type === "ticket-list") {
+    response.tickets.forEach(t => {
+      const stepHtml = [1, 2, 3].map(n => {
+        const isDone = t.step > n;
+        const isActive = t.step === n;
+        const lineDone = t.step > n ? 'done' : '';
+        const cls = isDone ? 'done' : (isActive ? 'active' : '');
+        const content = isDone ? '&check;' : n;
+        const label = n === 1 ? 'Opened' : (n === 2 ? 'In progress' : 'Resolved');
+        return `
+          <div class="tracker-step">
+            <div class="tracker-dot ${cls}">${content}</div>
+            <div class="tracker-line ${lineDone}"></div>
+            <div class="tracker-label">${label}</div>
+          </div>
+        `;
+      }).join('');
+
+      html += `
+        <div class="ticket-tracker">
+          <div class="tracker-header">
+            <div>
+              <div class="tracker-id">${t.id}</div>
+              <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${escapeHtml(t.summary)}</div>
+            </div>
+            <span class="tracker-status">${t.status}</span>
+          </div>
+          <div class="tracker-steps">${stepHtml}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:14px; padding-top:10px; border-top:1px solid var(--border);">Opened ${t.opened} &middot; Severity ${t.severity}</div>
+        </div>
+      `;
+    });
+  }
+
+  if (response.footnote) {
+    html += `<div style="margin-top:10px; font-size:13px; color:var(--text-secondary); line-height:1.5;">${escapeHtml(response.footnote)}</div>`;
+  }
+
+  if (response.sources) {
+    html += `<div class="sources"><div class="sources-label">Based on</div>${response.sources.map(s => `<span class="source-pill">${escapeHtml(s)}</span>`).join('')}</div>`;
+  }
+
+  if (response.quickReplies) {
+    html += `<div class="quick-replies">`;
+    response.quickReplies.forEach(reply => {
+      // Use data attribute to avoid ALL quote escaping issues
+      html += `<button class="quick-reply" data-action="reply" data-reply="${escapeHtml(reply)}">${escapeHtml(reply)}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  return html;
+}
+
+function addAssistantMessage(response, totalTime) {
+  const messages = $("messages");
+  const msg = document.createElement("div");
+  msg.className = "message assistant";
+  msg.innerHTML = `
+    <div class="msg-avatar assistant">CI</div>
+    <div class="msg-body">
+      <div class="msg-meta">
+        <span class="msg-author">IT Support</span>
+        <span>&middot; ${totalTime.toFixed(1)}s</span>
+      </div>
+      <div class="msg-bubble">${renderResponseBody(response)}</div>
+    </div>
+  `;
+  messages.appendChild(msg);
+  scrollToBottom();
+}
+
+async function runFlow(flow) {
+  if (state.isRunning) return;
+  state.isRunning = true;
+  setAllButtonsDisabled(true);
+
+  addUserMessage(flow.userMessage);
+  await sleep(400);
+
+  if (flow.thinkingStep) {
+    addThinking(flow.thinkingStep);
+    await sleep(flow.thinkingDuration);
+    removeThinking();
+    await sleep(150);
+  }
+  addAssistantMessage(flow.response, flow.totalTime);
+
+  state.isRunning = false;
+  setAllButtonsDisabled(false);
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROUTING — every input ends up in one of these paths
+// ═══════════════════════════════════════════════════════════
+function routeInput(text) {
+  // 1. Exact match against known follow-ups
+  if (FOLLOWUPS.hasOwnProperty(text)) {
+    const flow = FOLLOWUPS[text];
+    // "Thanks" variants return null, route to thanks response
+    if (flow === null) {
+      return runFlow({...THANKS_RESPONSE, userMessage: text});
+    }
+    return runFlow({...flow, userMessage: text});
+  }
+
+  // 2. Keyword routing for free-text input
+  const lower = text.toLowerCase();
+
+  if (lower.includes("vpn") || (lower.includes("how do i") && lower.includes("connect"))) {
+    return runFlow({...SCENARIOS[1], userMessage: text});
+  }
+  if (lower.includes("reset") && lower.includes("password")) {
+    return runFlow({...SCENARIOS[2], userMessage: text});
+  }
+  if (lower.includes("laptop") || lower.includes("screen") || lower.includes("broken") || lower.includes("hardware") || lower.includes("keyboard")) {
+    return runFlow({...SCENARIOS[3], userMessage: text});
+  }
+  if (lower.includes("wi-fi") || lower.includes("wifi")) {
+    return runFlow({
+      userMessage: text,
+      thinkingStep: "Checking Wi-Fi policy...",
+      thinkingDuration: 1800,
+      response: {
+        type: "knowledge",
+        intro: "Cisco's Wi-Fi policy at a glance:",
+        steps: [
+          "Employees connect to <strong>CiscoSecure</strong> using your Cisco credentials",
+          "Visitors and contractors use <strong>CiscoGuest</strong>, which requires a sponsor",
+          "Personal devices can join via the <strong>AnyDevice BYOD</strong> program after MDM enrollment",
+          "Wi-Fi is available in all Cisco offices and at partner co-working locations"
+        ],
+        footnote: "Need to sponsor a guest? Visit the Guest Portal on your intranet.",
+        sources: ["VPN & Network Access Guide"],
+        quickReplies: ["How do I sponsor a guest?", "What is BYOD?", "Thanks"]
+      },
+      totalTime: 2.0
+    });
+  }
+  if (lower.includes("check") && lower.includes("ticket")) {
+    return runFlow({...QUICK_ACTIONS["ticket-status"], userMessage: text});
+  }
+  if (lower.includes("request") && (lower.includes("software") || lower.includes("app"))) {
+    return runFlow({...QUICK_ACTIONS["software-request"], userMessage: text});
+  }
+  if (lower.includes("mfa") || lower.includes("duo")) {
+    return runFlow({...QUICK_ACTIONS["mfa-setup"], userMessage: text});
+  }
+
+  // 3. Generic fallback
+  runFlow({
+    userMessage: text,
+    thinkingStep: "Let me look into that for you...",
+    thinkingDuration: 1500,
+    response: {
+      type: "knowledge",
+      intro: "I can help with that. Here are some related resources:",
+      steps: [
+        "Check the <strong>Cisco IT Help Zone</strong> portal for self-service articles",
+        "Search the knowledge base by topic at <strong>helpzone.cisco.com</strong>",
+        "For urgent issues, use the <strong>Report a Hardware Issue</strong> option in the sidebar"
+      ],
+      footnote: "Can you tell me a bit more about what you need help with?",
+      quickReplies: ["Reset my password", "VPN help", "Report an issue"]
+    },
+    totalTime: 1.6
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENT HANDLING — single delegated listener for all clicks
+// ═══════════════════════════════════════════════════════════
+
+document.addEventListener("click", (e) => {
+  if (state.isRunning) return;
+
+  // Scenario buttons (sidebar)
+  const scenarioBtn = e.target.closest(".scenario-btn");
+  if (scenarioBtn) {
+    const id = parseInt(scenarioBtn.dataset.scenario);
+    runFlow(SCENARIOS[id]);
+    return;
+  }
+
+  // Quick action buttons (sidebar)
+  const quickAction = e.target.closest(".quick-action");
+  if (quickAction) {
+    const key = quickAction.dataset.action;
+    if (QUICK_ACTIONS[key]) runFlow(QUICK_ACTIONS[key]);
+    return;
+  }
+
+  // Empty state suggestions
+  const suggestion = e.target.closest(".empty-suggestion");
+  if (suggestion) {
+    routeInput(suggestion.dataset.text);
+    return;
+  }
+
+  // Quick reply chips (in chat messages)
+  const reply = e.target.closest(".quick-reply");
+  if (reply) {
+    routeInput(reply.dataset.reply);
+    return;
+  }
+
+  // Copy password button
+  if (e.target.closest("[data-action='copy-password']")) {
+    copyPassword(e.target.closest("[data-action='copy-password']"));
+    return;
+  }
+
+  // Reset conversation button
+  if (e.target.closest("[data-action='reset']")) {
+    resetDemo();
+    return;
+  }
+
+  // Send button
+  if (e.target.closest("#sendBtn")) {
+    handleSend();
+    return;
+  }
+});
+
+$("userInput").addEventListener("keypress", (e) => {
+  if (e.key === "Enter") handleSend();
+});
+
+function handleSend() {
+  if (state.isRunning) return;
+  const input = $("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  routeInput(text);
+}
+
+function copyPassword(btn) {
+  const pwd = document.getElementById("tempPwd");
+  if (!pwd) return;
+  const pwdText = pwd.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(pwdText).catch(() => {});
+  }
+  const original = btn.textContent;
+  btn.textContent = "Copied!";
+  btn.style.background = "var(--cisco-green)";
+  setTimeout(() => {
+    btn.textContent = original;
+    btn.style.background = "";
+  }, 1500);
+}
+
+function resetDemo() {
+  const messages = $("messages");
+  messages.innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state-icon">CI</div>
+      <div class="empty-state-greeting">Hi Alice &#x1F44B;</div>
+      <div class="empty-state-title">How can I help you today?</div>
+      <div class="empty-state-text">
+        Ask me anything about Cisco IT, or pick a scenario from the sidebar to get started.
+      </div>
+      <div class="empty-state-suggestions">
+        <button class="empty-suggestion" data-text="How do I connect to the corporate VPN?">How do I connect to VPN?</button>
+        <button class="empty-suggestion" data-text="I need to reset my password">Reset my password</button>
+        <button class="empty-suggestion" data-text="What is the Wi-Fi policy?">Wi-Fi policy</button>
+        <button class="empty-suggestion" data-text="My laptop is broken">Report a hardware issue</button>
+      </div>
+    </div>
+  `;
+}
+
+// Special routing — when quick reply matches a sidebar action
+function routeInputExtended(text) {
+  // Handle "Copy password" quick reply
+  if (text === "Copy password") {
+    const pwd = document.getElementById("tempPwd");
+    if (pwd) {
+      // Simulate copying and show the last copy button
+      const copyBtns = document.querySelectorAll(".copy-btn");
+      const lastBtn = copyBtns[copyBtns.length - 1];
+      if (lastBtn) copyPassword(lastBtn);
+      return true;
+    }
+  }
+  // Handle "New conversation" quick reply
+  if (text === "New conversation") {
+    resetDemo();
+    return true;
+  }
+  // Handle "Check my tickets" quick reply
+  if (text === "Check my tickets") {
+    runFlow({...QUICK_ACTIONS["ticket-status"], userMessage: text});
+    return true;
+  }
+  // Handle "VPN help"
+  if (text === "VPN help") {
+    runFlow({...SCENARIOS[1], userMessage: text});
+    return true;
+  }
+  // Handle "Reset my password"
+  if (text === "Reset my password") {
+    runFlow({...SCENARIOS[2], userMessage: text});
+    return true;
+  }
+  // Handle "Report an issue" / "Report a hardware issue" / "Hardware problem"
+  if (text === "Report an issue" || text === "Report a hardware issue" || text === "Hardware problem") {
+    runFlow({...SCENARIOS[3], userMessage: text});
+    return true;
+  }
+  // Handle "Software request"
+  if (text === "Software request") {
+    runFlow({...QUICK_ACTIONS["software-request"], userMessage: text});
+    return true;
+  }
+  // Handle "Network issue"
+  if (text === "Network issue") {
+    runFlow({...SCENARIOS[1], userMessage: "I'm having a network issue"});
+    return true;
+  }
+  return false;
+}
+
+// Wrap routeInput to check extended routes first
+const _originalRouteInput = routeInput;
+routeInput = function(text) {
+  if (routeInputExtended(text)) return;
+  _originalRouteInput(text);
+};
+</script>
+</body>
+</html>
